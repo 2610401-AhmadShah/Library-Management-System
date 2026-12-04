@@ -1,0 +1,61 @@
+﻿Book ID,ISBN,Title,Author,Category,Shelf Location,Availability Status
+BK001,9780000000019,Introduction to Cyber Security,John Miller,Cybersecurity,A-01,Available
+BK002,9780000000026,Computer Networking Basics,David Clark,Networking,A-02,Issued
+BK003,9780000000033,Learning JavaScript,Emily Carter,Programming,B-01,Not Available
+BK004,9780000000040,Database Management Essentials,Michael Brown,Database,B-02,Available
+BK005,9780000000057,Digital Forensics Fundamentals,Sarah Wilson,Cybersecurity,A-03,Issued
+BK006,9780000000064,HTML and CSS for Beginners,Robert Taylor,Programming,B-03,Available
+BK007,9780000000071,Network Security Principles,Laura Davis,Networking,A-04,Available
+BK008,9780000000088,Introduction to Microsoft Excel,James Anderson,Office Tools,C-01,Issued
+BK009,9780000000095,Computer Ethics and Society,Olivia Thomas,General,C-02,Available
+BK010,9780000000101,Practical Web Development,Daniel White,Programming,B-04,Not Available
+BK011,9780000000118,Operating Systems Explained,Mark Lewis,Programming,B-05,Available
+BK012,9780000000125,Introduction to Ethical Hacking,Kevin Martin,Cybersecurity,A-05,Issued
+BK013,9780000000132,Wireless Networking Guide,Nancy Hall,Networking,A-06,Available
+BK014,9780000000149,Excel for Data Analysis,Steven Young,Office Tools,C-03,Available
+BK015,9780000000156,Principles of Information Technology,Anna King,General,C-04,Issued
+BK016,9780000000163,Python Programming Basics,George Scott,Programming,B-06,Not Available
+BK017,9780000000170,Computer and Network Security,Rebecca Green,Cybersecurity,A-07,Available
+BK018,9780000000187,Fundamentals of Database Systems,Edward Baker,Database,B-07,Issued
+BK019,9780000000194,Internet Technologies Explained,Grace Adams,Networking,A-08,Available
+BK020,9780000000200,Professional Communication Skills,Henry Nelson,General,C-05,Available
+BK021,9780000000217,Artificial Intelligence Fundamentals,Paul Mitchell,Programming,B-08,Available
+BK022,9780000000224,Cloud Computing Essentials,Lisa Roberts,Networking,A-09,Issued
+BK023,9780000000231,Introduction to Data Science,Christopher Turner,Database,B-09,Available
+BK024,9780000000248,Computer Architecture Basics,Patricia Phillips,General,C-06,Not Available
+BK025,9780000000255,Advanced Excel Techniques,Andrew Campbell,Office Tools,C-07,Issued
+BK026,9780000000262,Information Security Management,Jennifer Parker,Cybersecurity,A-10,Available
+BK027,9780000000279,Web Design Fundamentals,Thomas Evans,Programming,B-10,Available
+BK028,9780000000286,Introduction to Cloud Security,Elizabeth Edwards,Cybersecurity,A-11,Issued
+BK029,9780000000293,Relational Database Design,Charles Collins,Database,B-11,Available
+BK030,9780000000309,Computer Networks and Protocols,Barbara Stewart,Networking,A-12,Not Available
+BK031,9780000000316,Software Engineering Principles,Richard Morris,Programming,B-12,Available
+BK032,9780000000323,Mobile Application Development,Susan Rogers,Programming,B-13,Issued
+BK033,9780000000330,Introduction to Machine Learning,Joseph Reed,Database,B-14,Available
+BK034,9780000000347,Digital Literacy for Students,Karen Cook,General,C-08,Not Available
+BK035,9780000000354,Computer Forensics and Investigation,Anthony Morgan,Cybersecurity,A-13,Not Available
+BK036,9780000000361,Practical Network Administration,Mary Bell,Networking,A-14,Available
+BK037,9780000000378,Advanced Database Concepts,David Murphy,Database,B-15,Available
+BK038,9780000000385,Introduction to PowerPoint,Carol Bailey,Office Tools,C-09,Issued
+BK039,9780000000392,Responsive Web Design,Steven Rivera,Programming,B-16,Available
+BK040,9780000000408,Privacy and Data Protection,Betty Cooper,Cybersecurity,A-15,Available
+BK041,9780000000415,Introduction to Software Testing,Paul Bailey,Programming,B-17,Available
+BK042,9780000000422,Computer Hardware Fundamentals,Julia Foster,General,C-10,Not Available
+BK043,9780000000439,Network Troubleshooting Guide,Frank Gonzales,Networking,A-16,Available
+BK044,9780000000446,Information Assurance Basics,Laura Bryant,Cybersecurity,A-17,Available
+BK045,9780000000453,Managing Data with Excel,Kevin Alexander,Office Tools,C-11,Issued
+BK046,9780000000460,Introduction to Big Data,Rebecca Russell,Database,B-18,Not Available
+BK047,9780000000477,Programming with Python,George Griffin,Programming,B-19,Available
+BK048,9780000000484,Computer Security Awareness,Angela Diaz,Cybersecurity,A-18,Issued
+BK049,9780000000491,Internet and Web Technologies,Edward Hayes,Networking,A-19,Available
+BK050,9780000000507,Technical Writing Essentials,Margaret Myers,General,C-12,Available
+BK051,9780000000514,Introduction to Computer Programming,Patrick Long,Programming,B-20,Not Available
+BK052,9780000000521,Database Security Fundamentals,Christine Patterson,Database,B-21,Issued
+BK053,9780000000538,Computer Networks in Practice,Stephen Hughes,Networking,A-20,Available
+BK054,9780000000545,Introduction to Cyber Law,Janet Flores,Cybersecurity,A-21,Available
+BK055,9780000000552,Word Processing Essentials,Raymond Washington,Office Tools,C-13,Not Available
+BK056,9780000000569,Introduction to Information Systems,Shirley Butler,General,C-14,Available
+BK057,9780000000576,Modern Web Technologies,Justin Simmons,Programming,B-22,Available
+BK058,9780000000583,Principles of Network Security,Marie Foster,Networking,A-22,Issued
+BK059,9780000000590,Data Management Fundamentals,Brandon Gonzales,Database,B-23,Not Available
+BK060,9780000000606,Responsible Use of Technology,Donna Bryant,General,C-15,Available
