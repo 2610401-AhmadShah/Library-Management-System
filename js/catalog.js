@@ -33,6 +33,7 @@ async function loadBooksData()
   }
 }
 function parseCSV(csvText) {
+  if (!csvText.trim()) return [];
   const lines = csvText.trim().split(/\r?\n/);
   if (lines.length < 2) return [];
   const headers = splitCSVLine(lines[0]).map(h => h.trim());
@@ -83,6 +84,7 @@ function populateCategoryDropdown(books) {
     option.value = category;
     option.textContent = category;
     categorySelect.appendChild(option);
+    categorySelect.innerHTML = '<option value="All">All Categories</option>';
   });
 }
 function applyFilters() {
