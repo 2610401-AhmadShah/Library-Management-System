@@ -78,13 +78,13 @@ function splitCSVLine(line)
 }
 function populateCategoryDropdown(books) {
   const categorySelect = document.getElementById("categoryFilter");
+  categorySelect.innerHTML = '<option value="All">All Categories</option>';
   const categories = [...new Set(books.map(b => b["Category"]).filter(Boolean))].sort();
   categories.forEach(category => {
     const option = document.createElement("option");
     option.value = category;
     option.textContent = category;
     categorySelect.appendChild(option);
-    categorySelect.innerHTML = '<option value="All">All Categories</option>';
   });
 }
 function applyFilters() {
