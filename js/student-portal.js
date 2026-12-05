@@ -148,7 +148,7 @@ function handleRecordLookup(event)
     return;
   }
   const allRecords = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY) || "[]");
-  const studentRecords = allRecords.filter(rec => String(rec.rollNumber).trim() === queryRoll);
+  const studentRecords = allRecords.filter(rec => String(rec.rollNumber).trim() === queryRoll & (rec.status || "Issued") === "Issued");
   if (studentRecords.length === 0)
     {
     messageBox.className = "alert alert-warning";
