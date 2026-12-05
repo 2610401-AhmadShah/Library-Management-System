@@ -1,1 +1,44 @@
 /* LibTrack - Main Stylesheet */
+
+/* General Styling */
+body { font-family: Arial, sans-serif; background-color: #f4f7fb; color: #263238; margin: 0; }
+
+/* Navigation Bar */
+.navbar { background-color: #17324d !important; }
+
+.navbar-brand { font-size: 25px; letter-spacing: 1px; }
+
+.nav-link { margin-left: 10px; transition: color 0.3s ease; }
+
+.nav-link:hover { color: #80cbc4 !important; }
+
+/* Welcome Section */
+main > section:first-child { background-color: #e2f1f5; padding: 55px 25px; border-radius: 15px; }
+
+main > section:first-child h1 { color: #17324d; }
+
+main > section:first-child .lead { color: #287271; }
+
+/* Summary Cards */
+.card { border: none; border-radius: 12px; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+
+.card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important; }
+
+.card-title { color: #287271; font-weight: bold; }
+
+.card h2 { color: #17324d; font-size: 32px; font-weight: bold; }
+
+/* Buttons */
+.btn-primary { background-color: #287271; border-color: #287271; }
+
+.btn-primary:hover { background-color: #1d5655; border-color: #1d5655; }
+
+/* Footer */
+footer { background-color: #17324d !important; margin-top: 40px; }
+
+/* Responsive Styling */
+@media (max-width: 576px)
+{
+    main > section:first-child { padding: 35px 15px; }
+    main > section:first-child h1 { font-size: 32px; }
+}
