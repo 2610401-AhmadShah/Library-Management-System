@@ -1,1 +1,25 @@
-/* LibTrack - Main Stylesheet */
+/* ===== Member 3: Admin Desk and Records ===== */
+
+body { background: #f2f4f7; font-family: 'Segoe UI', Arial, sans-serif; }
+
+.top-bar { background: #0d2b45; color: #fff; padding: 12px 0; }
+
+.top-bar a { color: #fff; text-decoration: none; margin-left: 18px; }
+
+.top-bar a.active { font-weight: bold; border-bottom: 2px solid #ffc107; }
+
+.my-card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 20px; border: 1px solid #e2e2e2; }
+
+.my-card h5 { margin-bottom: 14px; color: #0d2b45; }
+
+.my-footer { background: #0d2b45; color: #fff; text-align: center; padding: 14px; margin-top: 30px; font-size: 14px; }
+
+.search-box { max-width: 300px; }
+
+.stat { text-align: center; }
+
+.stat h2 { color: #0d2b45; }
+
+@media print {
+    .hide-print { display: none !important; }
+}
