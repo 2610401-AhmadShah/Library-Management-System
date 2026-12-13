@@ -1,59 +1,49 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Issued Records - LibTrack</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <title>LibTrack | Issued Records</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>LibTrack Issued Records</h1>
-        <p>Book Borrowing and Return History</p>
-    </header>
+<div class="top-bar hide-print">
+  <div class="container d-flex justify-content-between">
+    <div><b>LibTrack</b></div>
+    <div><a href="admin.html">Admin Desk</a> <a href="record.html" class="active">Records</a></div>
+  </div>
+</div>
 
-    <main>
+<div class="container mt-4">
+  <h3>Issued & Returned Records</h3>
+  <p style="color:#666;">Fine: <b>Rs. 50 / day</b> after due date. Receipt print kar sakte hain.</p>
 
-        <section>
-            <h2>Borrowing Transactions</h2>
+  <div class="row hide-print">
+    <div class="col-md-4"><div class="my-card stat"><p>Total Issued</p><h2 id="cIssued">0</h2></div></div>
+    <div class="col-md-4"><div class="my-card stat"><p>Returned</p><h2 id="cReturned">0</h2></div></div>
+    <div class="col-md-4"><div class="my-card stat"><p>Total Fine</p><h2 id="cFine">Rs. 0</h2></div></div>
+  </div>
 
-            <button type="button" id="exportCSV">
-                Export Records to CSV
-            </button>
+  <div class="my-card">
+    <div class="d-flex justify-content-between hide-print">
+      <h5>All Transactions</h5>
+      <div>
+        <button class="btn btn-outline-secondary btn-sm" onclick="addSampleData()">+ Sample Data</button>
+        <button class="btn btn-success btn-sm" onclick="downloadCSV()">Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">Print Receipt</button>
+      </div>
+    </div>
+    <table class="table table-striped mt-2">
+      <thead class="table-light"><tr><th>Student</th><th>Roll Number</th><th>Book</th><th>Issue</th><th>Due</th><th>Return</th><th>Fine</th><th>Status</th><th class="hide-print"></th></tr></thead>
+      <tbody id="recordsBody"></tbody>
+    </table>
+  </div>
+</div>
 
-            <button type="button" id="printRecords">
-                Print Records
-            </button>
+<div class="my-footer hide-print">LibTrack - Made by Bilawal | Records Module</div>
 
-            <div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Student Name</th>
-                            <th>Roll Number</th>
-                            <th>Book Title</th>
-                            <th>Issue Date</th>
-                            <th>Due Date</th>
-                            <th>Return Status</th>
-                            <th>Fine (Rs.)</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="recordsTable">
-                        <tr>
-                            <td colspan="7">
-                                Borrowing records will appear here.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-    </main>
-
-    <script src="js/app.js"></script>
+<script src="records.js" defer></script>
 </body>
 </html>
