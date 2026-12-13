@@ -1,87 +1,119 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>LibTrack | Admin Desk</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
+const CSV_FILE_PATH = "data/LibTrack_Books.csv";
+const BOOKS_STORAGE_KEY = "libtrack_books";
 
-<div class="top-bar">
-  <div class="container d-flex justify-content-between align-items-center">
-    <div><b>LibTrack</b> <span style="font-size:13px; opacity:.8;">Digital Library</span></div>
-    <div>
-      <a href="index.html">Home</a>
-      <a href="admin-desk.html" class="active">Admin Desk</a>
-      <a href="records.html">Records</a>
-    </div>
-  </div>
-</div>
+let allBooks = [];
+let allRequests = JSON.parse(localStorage.getItem('libtrack_reservations')) || [];
+let allIssued = JSON.parse(localStorage.getItem('libtrack_borrowing_records')) || [];
 
-<div class="container mt-4">
-  <h3>Welcome, Admin</h3>
-  <p style="color:#666;">Yahan se books manage karein, requests approve karein aur books issue karein.</p>
+  function saveData(){
+    localStorage.setItem('libtrack_books', JSON.stringify(allBooks));
+    localStorage.setItem('libtrack_reservations', JSON.stringify(allRequests));
+    localStorage.setItem('libtrack_borrowing_records', JSON.stringify(allIssued));
+    renderBooks();
+    renderRequests();
+  }
 
-  <div class="my-card">
-    <h5>Add New Book</h5>
-    <div class="row g-2">
-      <div class="col-md-3"><input id="bookTitle" class="form-control" placeholder="Book Title *"></div>
-      <div class="col-md-3"><input id="bookAuthor" class="form-control" placeholder="Author Name *"></div>
-      <div class="col-md-2"><input id="bookIsbn" class="form-control" placeholder="ISBN"></div>
-      <div class="col-md-2">
-      <select id="bookCategory" class="form-select">
-        <option value="">Select Category *</option>
-        <option value="Cybersecurity">Cybersecurity</option>
-        <option value="Database">Database</option>
-        <option value="General">General</option>
-        <option value="Networking">Networking</option>
-        <option value="Office Tools">Office Tools</option>
-        <option value="Programming">Programming</option>
-      </select>
-</div>
+  function renderBooks(){
+    let rows = '';
+    let options = '';
 
-<div class="col-md-2"><input id="bookShelf" class="form-control" placeholder="Shelf Location *"></div>
+    allBooks.forEach((b, index) => {
+      let status = b["Availability Status"];
 
-      <div class="col-md-2"><button class="btn btn-success w-100" onclick="addNewBook()">Add Book</button></div>
-    </div>
-    <small class="text-muted">* wale fields zaroori hain. Duplicate ISBN add nahi hoga.</small>
-  </div>
+      rows += `<tr> <td>${b["Book ID"]}</td> <td>${b["Title"]}</td> <td>${b["Author"]}</td> <td>${b["ISBN"]}</td> <td>${status}</td>
+               <td> <button class="btn btn-danger btn-sm" onclick="deleteBook(${index})">Remove</button> </td> </tr> `;
+      options += ` <option value="${index}"> ${b["Title"]} </option> `;
+    });
 
-  <div class="my-card">
-    <div class="d-flex justify-content-between">
-      <h5>All Books - <span id="totalBooks">0</span></h5>
-      <input id="searchInput" onkeyup="filterBooks()" class="form-control search-box" placeholder="Search book...">
-    </div>
-    <table class="table">
-      <thead class="table-light"><tr><th>Book ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Availability Status</th><th>Action</th></tr></thead>
-      <tbody id="booksBody"></tbody>
-    </table>
-  </div>
+    document.getElementById('booksBody').innerHTML = rows || '<tr><td colspan="6">No books found</td></tr>';
+    document.getElementById('bookSelect').innerHTML = options;
+    document.getElementById('totalBooks').innerText = allBooks.length;
+  }
 
-  <div class="my-card">
-    <h5>Reservation Requests</h5>
-    <table class="table">
-      <thead class="table-light"><tr><th>Student</th><th>Book</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody id="reqBody"></tbody>
-    </table>
-  </div>
+  function filterBooks(){
+    let word = document.getElementById('searchInput').value.toLowerCase();
+    let rows = document.querySelectorAll('#booksBody tr');
+    rows.forEach(r => { r.style.display = r.innerText.toLowerCase().includes(word) ? '' : 'none'; });
+  }
 
-  <div class="my-card">
-    <h5>Issue Book to Student</h5>
-    <div class="row g-2">
-      <div class="col-md-3"><input id="stdName" class="form-control" placeholder="Student Name"></div>
-      <div class="col-md-2"><input id="stdRoll" class="form-control" placeholder="Roll Number"></div>
-      <div class="col-md-3"><select id="bookSelect" class="form-select"></select></div>
-      <div class="col-md-3"><input id="dueDateInput" type="date" class="form-control"></div>
-      <div class="col-md-3"><button class="btn btn-primary w-100" onclick="issueThisBook()">Issue Book</button></div>
-    </div>
-  </div>
-</div>
+  function addNewBook(){
+    let title = document.getElementById('bookTitle').value.trim();
+    let author = document.getElementById('bookAuthor').value.trim();
+    let isbn = document.getElementById('bookIsbn').value.trim();
+    let category = document.getElementById('bookCategory').value;
+    let shelf = document.getElementById('bookShelf').value.trim();
 
-<div class="my-footer">LibTrack - Made by Bilawal | Admin Desk Module | AICT Project</div>
+    if (!title || !author || !category || !shelf) { alert('Please fill all required fields.'); return; }
+    if (isbn && allBooks.some(b => b["ISBN"] === isbn)) { alert('A book with this ISBN already exists!'); return; }
 
-<script src="admin-desk.js" defer></script>
-</body>
-</html>
+    let highestNumber = allBooks.reduce((highest, book) => {
+    let match = String(book["Book ID"] || "").match(/^BK(\d+)$/i); 
+    return match ? Math.max(highest, Number(match[1])) : highest;
+    }, 0);
+
+    let newBook = { "Book ID": "BK" + String(highestNumber + 1).padStart(3, "0"), "ISBN": isbn, "Title": title, "Author": author, "Category": category, "Shelf Location": shelf, "Availability Status": "Available" };
+    allBooks.push(newBook);
+    saveData();
+
+    alert('Book added successfully!');
+    document.getElementById('bookTitle').value = '';
+    document.getElementById('bookAuthor').value = '';
+    document.getElementById('bookIsbn').value = '';
+    document.getElementById('bookCategory').value = '';
+    document.getElementById('bookShelf').value = '';
+  }
+
+  function deleteBook(i) {
+      const book = allBooks[i];
+
+      if (!book) return;
+
+      const isIssued = book["Availability Status"] === "Issued";
+      const hasActiveRecord = allIssued.some(record => record.bookId === book["Book ID"] && (record.status || "Issued") === "Issued" );
+      const hasPendingReservation = allRequests.some(request => request.bookId === book["Book ID"] && request.status === "Pending" );
+
+      if (isIssued || hasActiveRecord) { alert("This book cannot be removed because it is currently issued."); return; }
+      if (hasPendingReservation) { alert("This book cannot be removed because it has a pending reservation."); return; }
+      if (confirm("Are you sure you want to remove this book?")) { allBooks.splice(i, 1); saveData(); }
+  }
+
+  function renderRequests() {
+    let html = '';
+
+    allRequests.forEach((r, i) => { html += ` <tr><td>${r.studentName || '—'}</td><td>${r.bookTitle || '—'}</td><td>${r.status || 'Pending'}</td>
+            <td><button class="btn btn-success btn-sm" onclick="updateRequest(${i}, 'Approved')"> Approve </button>
+            <button class="btn btn-danger btn-sm" onclick="updateRequest(${i}, 'Rejected')"> Reject </td></tr>`;
+    });
+    document.getElementById('reqBody').innerHTML = html || '<tr><td colspan="4">No requests yet.</td></tr>';
+  }
+
+  function updateRequest(i, status) { allRequests[i].status = status; saveData(); }
+
+  function issueThisBook() {
+    let studentName = document.getElementById('stdName').value.trim();
+    let rollNumber = document.getElementById('stdRoll').value.trim();
+    let bookIndex = Number(document.getElementById('bookSelect').value);
+    let dueDate = document.getElementById('dueDateInput').value;
+
+    if (!studentName || !rollNumber || !dueDate) { alert('Enter the student name, roll number, and due date.'); return; }
+
+    let book = allBooks[bookIndex];
+
+    if (!book) { alert('Please select a valid book.'); return; }
+    if (book["Availability Status"] !== "Available") { alert('This book is not currently available.'); return; }
+
+    let today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let selectedDueDate = new Date(dueDate + "T00:00:00");
+    if (isNaN(selectedDueDate.getTime()) || selectedDueDate < today) { alert('Please select a valid due date that is today or later.'); return; }
+    let issueDate = [ today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0') ].join('-');
+
+    book["Availability Status"] = "Issued";
+    allIssued.push({ studentName: studentName, rollNumber: rollNumber, bookId: book["Book ID"], bookTitle: book["Title"], issueDate: issueDate, dueDate: dueDate, returnDate: "", status: "Issued" });
+
+    alert('Book issued successfully to ' + studentName);
+    document.getElementById('stdName').value = '';
+    document.getElementById('stdRoll').value = '';
+    document.getElementById('dueDateInput').value = '';
+  }
