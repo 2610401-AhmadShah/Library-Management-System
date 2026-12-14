@@ -42,3 +42,66 @@ footer { background-color: #17324d !important; margin-top: 40px; }
     main > section:first-child { padding: 35px 15px; }
     main > section:first-child h1 { font-size: 32px; }
 }
+
+
+
+
+
+/* ===== Admin Desk and Issued Records Styling ===== */
+
+.top-bar {
+    background: #0d2b45;
+    color: #fff;
+    padding: 12px 0;
+}
+
+.top-bar a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+.top-bar a.active {
+    font-weight: bold;
+    border-bottom: 2px solid #ffc107;
+}
+
+.my-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e2e2;
+}
+
+.my-card h5 {
+    margin-bottom: 14px;
+    color: #0d2b45;
+}
+
+.my-footer {
+    background: #0d2b45;
+    color: #fff;
+    text-align: center;
+    padding: 14px;
+    margin-top: 30px;
+    font-size: 14px;
+}
+
+.search-box {
+    max-width: 300px;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat h2 {
+    color: #0d2b45;
+}
+
+@media print {
+    .hide-print {
+        display: none !important;
+    }
+}
