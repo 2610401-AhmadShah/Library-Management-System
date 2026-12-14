@@ -5,6 +5,37 @@ let allBooks = [];
 let allRequests = JSON.parse(localStorage.getItem('libtrack_reservations')) || [];
 let allIssued = JSON.parse(localStorage.getItem('libtrack_borrowing_records')) || [];
 
+document.addEventListener("DOMContentLoaded", async () => {
+const savedBooks = localStorage.getItem(BOOKS_STORAGE_KEY);
+
+  if (savedBooks) 
+  {
+    allBooks = JSON.parse(savedBooks);
+  } 
+  else 
+  {
+  try {
+    const response = await fetch(CSV_FILE_PATH);
+    if (!response.ok) throw new Error("Could not load book database.");
+
+    const csvText = await response.text();
+    const lines = csvText.trim().split(/\r?\n/);
+    const headers = lines[0].split(",").map(h => h.trim());
+    
+      allBooks = lines.slice(1).filter(line => line.trim()).map(line => {
+        const values = line.split(",");
+        const book = {};
+        headers.forEach((header, index) => { book[header] = (values[index] || "").trim(); });
+        return book; 
+      });
+    
+      localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(allBooks)); } 
+      catch (error) { alert("Unable to load books: " + error.message); }
+  }
+    renderBooks();
+    renderRequests();
+});
+  
   function saveData(){
     localStorage.setItem('libtrack_books', JSON.stringify(allBooks));
     localStorage.setItem('libtrack_reservations', JSON.stringify(allRequests));
@@ -111,6 +142,7 @@ let allIssued = JSON.parse(localStorage.getItem('libtrack_borrowing_records')) |
 
     book["Availability Status"] = "Issued";
     allIssued.push({ studentName: studentName, rollNumber: rollNumber, bookId: book["Book ID"], bookTitle: book["Title"], issueDate: issueDate, dueDate: dueDate, returnDate: "", status: "Issued" });
+    saveData();
 
     alert('Book issued successfully to ' + studentName);
     document.getElementById('stdName').value = '';
