@@ -1,63 +1,65 @@
-let issuedList = JSON.parse(localStorage.getItem('libtrack_issued')) || [];
-  let bookList = JSON.parse(localStorage.getItem('libtrack_books')) || [];
+const ISSUED_KEY = "libtrack_borrowing_records";
+const BOOKS_KEY = "libtrack_books";
 
-  function getFine(dueDate, returnDate){
-    let due = new Date(dueDate);
-    let ret = returnDate ? new Date(returnDate) : new Date();
-    let daysLate = Math.floor((ret - due) / (1000*60*60*24));
-    if(daysLate <= 0) return 0;
-    return daysLate * 50;
-  }
+let issuedList = JSON.parse(localStorage.getItem(ISSUED_KEY)) || [];
+let bookList = JSON.parse(localStorage.getItem(BOOKS_KEY)) || [];
 
-  function renderRecords(){
-    let html = '';
-    let retCount = 0, fineTotal = 0;
+function getFine(dueDate, returnDate) {
+    const due = new Date(dueDate);
+    const returned = returnDate ? new Date(returnDate) : new Date();
+    const daysLate = Math.floor((returned - due) / (1000 * 60 * 60 * 24));
+    return daysLate > 0 ? daysLate * 50 : 0; }
 
-    issuedList.forEach((r, i) => {
-    let fine = getFine(r.dueDate, r.returnDate);
-    let overdue = r.status === 'Issued' && fine > 0;
+function renderRecords() {
+    let html = "";
+    let returnedCount = 0;
+    let fineTotal = 0;
 
-      if(r.status === 'Returned'){ retCount++; }
-      fineTotal += fine;
-      html += `<tr class="${overdue ? 'table-danger' : ''}">
-        <td>${r.student}</td> <td>${r.rollNumber || '-'}</td> <td>${r.book}</td> <td>${r.issueDate}</td> <td>${r.dueDate}</td> <td>${r.returnDate || '-'}</td> <td>Rs. ${fine}</td> <td>${r.status}</td> 
-        <td class="hide-print"> ${r.status === 'Issued' ? `<button class="btn btn-success btn-sm" onclick="markReturn(${i})">Return</button>` : 'Done'} </td>
-      </tr>`; });
+    issuedList.forEach((record, index) => {
+        const fine = getFine(record.dueDate, record.returnDate);
+        const overdue = record.status === "Issued" && fine > 0;
+        if (record.status === "Returned") {
+            returnedCount++;
+        }
+        fineTotal += fine;
 
-    document.getElementById('recordsBody').innerHTML = html || '<tr><td colspan="9">No records yet. Pehle Admin Desk se book issue karein.</td></tr>';
-    document.getElementById('cIssued').innerText = issuedList.filter(r => r.status === 'Issued').length;
-    document.getElementById('cReturned').innerText = retCount;
-    document.getElementById('cFine').innerText = 'Rs. ' + fineTotal;
-  }
+        html += `<tr class="${overdue ? "table-danger" : ""}">
+                <td>${record.studentName || "-"}</td><td>${record.rollNumber || "-"}</td><td>${record.bookTitle || "-"}</td><td>${record.issueDate || "-"}</td><td>${record.dueDate || "-"}</td><td>${record.returnDate || "-"}</td><td>Rs. ${fine}</td><td>${record.status || "-"}</td>
+                <td class="hide-print"> ${ record.status === "Issued" ? `<button class="btn btn-success btn-sm" onclick="markReturn(${index})">Return</button>`: "Done" } </td> </tr>
+        `; });
 
-  function markReturn(i){
-    let today = new Date().toISOString().slice(0,10);
-    issuedList[i].returnDate = today;
-    issuedList[i].status = 'Returned';
-    let found = bookList.find(b => b.id === issuedList[i].bookId);
-    if(found) found.copies++;
-    localStorage.setItem('libtrack_issued', JSON.stringify(issuedList));
-    localStorage.setItem('libtrack_books', JSON.stringify(bookList));
-    alert('Returned! Fine = Rs. ' + getFine(issuedList[i].dueDate, today));
+    document.getElementById("recordsBody").innerHTML = html || '<tr><td colspan="9">No records yet. Issue a book from Admin Desk first.</td></tr>';
+    document.getElementById("cIssued").innerText = issuedList.filter(record => record.status === "Issued").length;
+    document.getElementById("cReturned").innerText = returnedCount;
+    document.getElementById("cFine").innerText = "Rs. " + fineTotal;
+}
+
+function markReturn(index) {
+    const record = issuedList[index];
+    if (!record || record.status !== "Issued") return;
+    const today = new Date().toISOString().slice(0, 10);
+    record.returnDate = today;
+    record.status = "Returned";
+    const book = bookList.find( item => item["Book ID"] === record.bookId );
+    if (book) { book["Availability Status"] = "Available"; }
+    localStorage.setItem(ISSUED_KEY, JSON.stringify(issuedList));
+    localStorage.setItem(BOOKS_KEY, JSON.stringify(bookList));
+    alert("Book returned! Fine = Rs. " + getFine(record.dueDate, today));
     renderRecords();
-  }
+}
 
-  function addSampleData(){
-    issuedList.push({student:'Ali Khan', book:'Clean Code', issueDate:'2026-12-01', dueDate:'2026-12-05', returnDate:'', status:'Issued'});
-    issuedList.push({student:'Sara Ahmed', book:'Python Crash Course', issueDate:'2026-11-25', dueDate:'2026-11-30', returnDate:'2026-12-02', status:'Returned'});
-    localStorage.setItem('libtrack_issued', JSON.stringify(issuedList));
-    renderRecords();
-  }
+function downloadCSV() {
+    let csv = "Student,Roll Number,Book,Issue Date,Due Date,Return Date,Fine,Status\n";
 
-  function downloadCSV(){
-    let csv = 'Student,Book,Issue Date,Due Date,Return Date,Fine,Status\n';
-    issuedList.forEach(r => {
-      csv += `${r.student},${r.book},${r.issueDate},${r.dueDate},${r.returnDate || '-'},${getFine(r.dueDate, r.returnDate)},${r.status}\n`;
+    issuedList.forEach(record => {
+        const values = [ record.studentName || "", record.rollNumber || "", record.bookTitle || "", record.issueDate || "", record.dueDate || "", record.returnDate || "-", getFine(record.dueDate, record.returnDate), record.status || "" ];
+        csv += values.map(value => `"${String(value).replace(/"/g, '""')}"` ).join(",") + "\n";
     });
-    let a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-    a.download = 'libtrack_records.csv';
-    a.click();
-  }
 
-  renderRecords();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL( new Blob([csv], { type: "text/csv" }) );
+    link.download = "libtrack_records.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
+renderRecords();
