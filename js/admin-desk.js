@@ -53,11 +53,14 @@ const savedBooks = localStorage.getItem(BOOKS_STORAGE_KEY);
 
       rows += `<tr> <td>${b["Book ID"]}</td> <td>${b["Title"]}</td> <td>${b["Author"]}</td> <td>${b["ISBN"]}</td> <td>${status}</td>
                <td> <button class="btn btn-danger btn-sm" onclick="deleteBook(${index})">Remove</button> </td> </tr> `;
-      options += ` <option value="${index}"> ${b["Title"]} </option> `;
+      if (status === "Available") 
+      {
+        options += `<option value="${index}">${b["Title"]}</option>`;
+      }
     });
 
     document.getElementById('booksBody').innerHTML = rows || '<tr><td colspan="6">No books found</td></tr>';
-    document.getElementById('bookSelect').innerHTML = options;
+    document.getElementById('bookSelect').innerHTML = options || '<option value="">No available books</option>';
     document.getElementById('totalBooks').innerText = allBooks.length;
   }
 
