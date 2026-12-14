@@ -1,69 +1,54 @@
-// Home Page Statistics
 
-function loadBooks() {
-    fetch("data/LibTrack_Books.csv")
-        .then(response => response.text())
-        .then(data => {
+const BOOKS_STORAGE_KEY = "libtrack_books";
+const ISSUED_STORAGE_KEY = "libtrack_borrowing_records";
 
-            // Read all rows from the CSV file
-            let rows = data.trim().split(/\r?\n/);
+async function loadBooks() {
+    try {
+        let books = JSON.parse(localStorage.getItem(BOOKS_STORAGE_KEY));
 
-            let totalBooks = 0;
-            let availableBooks = 0;
-            let issuedBooks = 0;
-            let overdueBooks = 0;
+        // Load the CSV database if no saved book data exists
+        if (!books) {
+            const response = await fetch("data/LibTrack_Books.csv");
 
-            // Skip the heading row
-            for (let i = 1; i < rows.length; i++) {
-                let book = rows[i].split(",");
+            if (!response.ok) { throw new Error("Unable to load book database."); }
 
-                // Availability Status is the 7th column
-                let status = book[6].trim();
+            const csvText = await response.text();
+            const rows = csvText.trim().split(/\r?\n/);
+            const headers = rows[0].split(",").map(header => header.trim());
 
-                totalBooks++;
+            books = rows.slice(1).filter(row => row.trim()).map(row => {
+                const values = row.split(",");
+                const book = {};
 
-                if (status === "Available") {
-                    availableBooks++;
-                }
+                headers.forEach((header, index) => { book[header] = (values[index] || "").trim(); });
+                return book;
+            });
 
-                if (status === "Issued") {
-                    issuedBooks++;
-                }
+            localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(books));
+        }
+
+        const totalBooks = books.length;
+        const availableBooks = books.filter( book => book["Availability Status"] === "Available" ).length;
+        const issuedBooks = books.filter( book => book["Availability Status"] === "Issued" ).length;
+        const borrowingRecords = JSON.parse( localStorage.getItem(ISSUED_STORAGE_KEY) ) || [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const overdueBooks = borrowingRecords.filter(record => {
+            if (record.status !== "Issued" || !record.dueDate) 
+            {
+                return false;
             }
 
-            // Calculate overdue books from borrowing records
-            let borrowingRecords = JSON.parse(
-                localStorage.getItem("libtrack_borrowing_records")
-            ) || [];
+            const dueDate = new Date(record.dueDate);
+            dueDate.setHours(0, 0, 0, 0);
+            return !isNaN(dueDate.getTime()) && dueDate < today; }).length;
 
-            let today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            overdueBooks = borrowingRecords.filter(record => {
-                if (
-                    (record.status || "Issued") !== "Issued" ||
-                    !record.dueDate
-                ) {
-                    return false;
-                }
-
-                let dueDate = new Date(record.dueDate);
-                dueDate.setHours(0, 0, 0, 0);
-
-                return !isNaN(dueDate.getTime()) && dueDate < today;
-            }).length;
-
-            // Display book statistics
-            document.getElementById("totalBooks").innerText = totalBooks;
-            document.getElementById("availableBooks").innerText = availableBooks;
-            document.getElementById("issuedBooks").innerText = issuedBooks;
-            document.getElementById("overdueBooks").innerText = overdueBooks;
-
-        })
-        .catch(error => {
-            console.log("Error loading book data:", error);
-        });
+        document.getElementById("totalBooks").innerText = totalBooks;
+        document.getElementById("availableBooks").innerText = availableBooks;
+        document.getElementById("issuedBooks").innerText = issuedBooks;
+        document.getElementById("overdueBooks").innerText = overdueBooks;
+    } 
+    catch (error) { console.error("Error loading dashboard statistics:", error); }
 }
-
-// Load statistics when the page opens
 loadBooks();
