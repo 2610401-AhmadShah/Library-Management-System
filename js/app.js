@@ -14,10 +14,10 @@ async function loadBooks() {
 
             const csvText = await response.text();
             const rows = csvText.trim().split(/\r?\n/);
-            const headers = rows[0].split(",").map(header => header.trim());
+            const headers = splitCSVLine(rows[0]).map(header => header.trim());
 
             books = rows.slice(1).filter(row => row.trim()).map(row => {
-                const values = row.split(",");
+                const values = splitCSVLine(row);
                 const book = {};
 
                 headers.forEach((header, index) => { book[header] = (values[index] || "").trim(); });
@@ -52,3 +52,37 @@ async function loadBooks() {
     catch (error) { console.error("Error loading dashboard statistics:", error); }
 }
 loadBooks();
+
+function splitCSVLine(line) {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+
+        if (char === '"') 
+        {
+            if (inQuotes && line[i + 1] === '"') 
+            { 
+                current += '"';
+                i++;
+            } 
+            else 
+            {
+                inQuotes = !inQuotes;
+            }
+        } 
+        else if (char === "," && !inQuotes) 
+        {
+            result.push(current);
+            current = "";
+        } 
+        else 
+        {
+            current += char;
+        }
+    }
+    result.push(current);
+    return result;
+}
