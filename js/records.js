@@ -1,63 +1,88 @@
-let issuedList = JSON.parse(localStorage.getItem('libtrack_issued')) || [];
-  let bookList = JSON.parse(localStorage.getItem('libtrack_books')) || [];
+const BOOKS_STORAGE_KEY = "libtrack_books";
+const RECORDS_STORAGE_KEY = "libtrack_borrowing_records";
 
-  function getFine(dueDate, returnDate){
-    let due = new Date(dueDate);
-    let ret = returnDate ? new Date(returnDate) : new Date();
-    let daysLate = Math.floor((ret - due) / (1000*60*60*24));
-    if(daysLate <= 0) return 0;
-    return daysLate * 50;
-  }
+let issuedList = [];
+let bookList = [];
 
-  function renderRecords(){
-    let html = '';
-    let retCount = 0, fineTotal = 0;
+function readStoredArray(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : []; 
+  } 
+  catch {return []; }
+}
 
-    issuedList.forEach((r, i) => {
-    let fine = getFine(r.dueDate, r.returnDate);
-    let overdue = r.status === 'Issued' && fine > 0;
+function saveData() {
+  localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(issuedList));
+  localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(bookList)); }
 
-      if(r.status === 'Returned'){ retCount++; }
-      fineTotal += fine;
-      html += `<tr class="${overdue ? 'table-danger' : ''}">
-        <td>${r.student}</td> <td>${r.rollNumber || '-'}</td> <td>${r.book}</td> <td>${r.issueDate}</td> <td>${r.dueDate}</td> <td>${r.returnDate || '-'}</td> <td>Rs. ${fine}</td> <td>${r.status}</td> 
-        <td class="hide-print"> ${r.status === 'Issued' ? `<button class="btn btn-success btn-sm" onclick="markReturn(${i})">Return</button>` : 'Done'} </td>
-      </tr>`; });
+function getFine(dueDate, endDate) 
+{
+  if (!dueDate) return 0;
+  const due = new Date(dueDate + "T00:00:00");
+  const end = new Date((endDate || new Date().toISOString().slice(0, 10)) + "T00:00:00");
+  if (isNaN(due.getTime()) || isNaN(end.getTime())) return 0;
+  const daysLate = Math.floor((end - due) / 86400000);
+  return Math.max(0, daysLate) * 50;
+}
 
-    document.getElementById('recordsBody').innerHTML = html || '<tr><td colspan="9">No records yet. Pehle Admin Desk se book issue karein.</td></tr>';
-    document.getElementById('cIssued').innerText = issuedList.filter(r => r.status === 'Issued').length;
-    document.getElementById('cReturned').innerText = retCount;
-    document.getElementById('cFine').innerText = 'Rs. ' + fineTotal;
-  }
+function escapeHTML(value) { return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]); }
 
-  function markReturn(i){
-    let today = new Date().toISOString().slice(0,10);
-    issuedList[i].returnDate = today;
-    issuedList[i].status = 'Returned';
-    let found = bookList.find(b => b.id === issuedList[i].bookId);
-    if(found) found.copies++;
-    localStorage.setItem('libtrack_issued', JSON.stringify(issuedList));
-    localStorage.setItem('libtrack_books', JSON.stringify(bookList));
-    alert('Returned! Fine = Rs. ' + getFine(issuedList[i].dueDate, today));
-    renderRecords();
-  }
+function renderRecords() {
+  let html = "";
+  let returnedCount = 0;
+  let fineTotal = 0;
 
-  function addSampleData(){
-    issuedList.push({student:'Ali Khan', book:'Clean Code', issueDate:'2026-12-01', dueDate:'2026-12-05', returnDate:'', status:'Issued'});
-    issuedList.push({student:'Sara Ahmed', book:'Python Crash Course', issueDate:'2026-11-25', dueDate:'2026-11-30', returnDate:'2026-12-02', status:'Returned'});
-    localStorage.setItem('libtrack_issued', JSON.stringify(issuedList));
-    renderRecords();
-  }
+  issuedList.forEach((record, index) => {
+    const isReturned = record.status === "Returned";
+    const fine = getFine(record.dueDate, isReturned ? record.returnDate : "");
+    const overdue = !isReturned && fine > 0;
+    if (isReturned) returnedCount++;
+    fineTotal += fine;
 
-  function downloadCSV(){
-    let csv = 'Student,Book,Issue Date,Due Date,Return Date,Fine,Status\n';
-    issuedList.forEach(r => {
-      csv += `${r.student},${r.book},${r.issueDate},${r.dueDate},${r.returnDate || '-'},${getFine(r.dueDate, r.returnDate)},${r.status}\n`;
-    });
-    let a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-    a.download = 'libtrack_records.csv';
-    a.click();
-  }
+    html += `<tr class="${overdue ? "table-danger" : ""}"> <td>${escapeHTML(record.studentName)}</td> <td>${escapeHTML(record.rollNumber)}</td> <td>${escapeHTML(record.bookTitle)}</td> 
+        <td>${escapeHTML(record.issueDate)}</td> <td>${escapeHTML(record.dueDate)}</td> <td>${escapeHTML(record.returnDate || "-")}</td> <td>Rs. ${fine}</td> <td>${escapeHTML(record.status)}</td>
+        <td class="hide-print"> ${!isReturned ? `<button class="btn btn-success btn-sm" onclick="markReturn(${index})">Return</button>` : "Done"} </td> </tr>`;
+  });
 
+  document.getElementById("recordsBody").innerHTML = html || '<tr><td colspan="9">No records yet. Issue a book from the Admin Desk first.</td></tr>';
+  document.getElementById("cIssued").innerText = issuedList.filter(record => record.status === "Issued").length;
+  document.getElementById("cReturned").innerText = returnedCount;
+  document.getElementById("cFine").innerText = "Rs. " + fineTotal;
+}
+
+function markReturn(index) {
+  const record = issuedList[index];
+  if (!record || record.status !== "Issued") return;
+  const today = new Date().toISOString().slice(0, 10);
+  record.returnDate = today;
+  record.status = "Returned";
+  const book = bookList.find(item => item["Book ID"] === record.bookId);
+  if (book) { book["Availability Status"] = "Available"; }
+  saveData();
+  alert("Book returned successfully. Fine: Rs. " + getFine(record.dueDate, today));
   renderRecords();
+}
+
+function downloadCSV() {
+  const headers = [ "Student Name", "Roll Number", "Book ID", "Book Title", "Issue Date", "Due Date", "Return Date", "Fine", "Status" ];
+  const rows = issuedList.map(record => [ record.studentName, record.rollNumber, record.bookId, record.bookTitle, record.issueDate, record.dueDate, record.returnDate || "", getFine(record.dueDate, record.status === "Returned" ? record.returnDate : ""), record.status ]);
+  const csvValue = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const csv = [headers, ...rows]
+    .map(row => row.map(csvValue).join(","))
+    .join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "libtrack_records.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function initializeRecords() {
+  issuedList = readStoredArray(RECORDS_STORAGE_KEY);
+  bookList = readStoredArray(BOOKS_STORAGE_KEY);
+  renderRecords();
+}
+document.addEventListener("DOMContentLoaded", initializeRecords);
