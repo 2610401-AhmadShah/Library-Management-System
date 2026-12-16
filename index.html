@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,19 +5,116 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LibTrack - Digital Library</title>
     <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body>
 
-    <header>
-        <h1>Welcome to LibTrack</h1>
-        <p>Your Digital Library Management System</p>
-    </header>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">LibTrack</a>
 
-    <main>
-        <h2>Welcome to Our Library</h2>
-        <p>Explore books, request books and manage library records.</p>
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="catalog.html">Book Catalog</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="student-portal.html">Student Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-desk.html">Admin Desk</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="records.html">Issued Records</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <main class="container my-5">
+
+        <section class="text-center mb-5">
+            <h1 class="display-4 fw-bold">Welcome to LibTrack</h1>
+            <p class="lead"> Your Digital Library Management System </p>
+            <p> Explore books, check availability, submit reservations
+                and manage library records in one place. </p>
+            
+            <a href="catalog.html" class="btn btn-primary btn-lg"> Explore Book Catalog </a>
+        </section>
+
+        <!-- Library Summary Cards -->
+        <section class="mb-5">
+            <h2 class="text-center mb-4">Library Overview</h2>
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card text-center shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Books</h5>
+                            <h2 id="totalBooks">—</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card text-center shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Available Books</h5>
+                            <h2 id="availableBooks">—</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card text-center shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Issued Books</h5>
+                            <h2 id="issuedBooks">—</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card text-center shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Overdue Books</h5>
+                            <h2 id="overdueBooks">—</h2>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
     </main>
 
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3">
+        <p class="mb-0">
+            &copy; 2026 LibTrack - Digital Library Management System
+        </p>
+    </footer>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Project JavaScript -->
     <script src="js/app.js"></script>
+
 </body>
 </html>
