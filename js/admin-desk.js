@@ -15,11 +15,50 @@ function readStoredArray(key) {
 }
 
 function parseCSV(text) {
-  const lines = text.trim().split(/\r?\n/);
-  const headers = lines.shift().split(",");
-  return lines.filter(line => line.trim()).map(line => { const values = line.split(","); const book = {};
-    headers.forEach((header, index) => { book[header.trim()] = (values[index] || "").trim(); });
-    return book; });
+    const lines = text.trim().split(/\r?\n/);
+    if (lines.length < 2) return [];
+    const headers = splitCSVLine(lines.shift()).map(header => header.trim());
+    return lines
+        .filter(line => line.trim())
+        .map(line => {
+            const values = splitCSVLine(line);
+            const book = {};
+            headers.forEach((header, index) => { book[header] = (values[index] || "").trim(); });
+            return book; });
+}
+
+function splitCSVLine(line) {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+
+        if (char === '"') 
+        {
+            if (inQuotes && line[i + 1] === '"') 
+            {
+                current += '"';
+                i++;
+            } 
+            else 
+            {
+                inQuotes = !inQuotes;
+            }
+        } 
+        else if (char === "," && !inQuotes) 
+        {
+            result.push(current);
+            current = "";
+        } 
+        else 
+        {
+            current += char;
+        }
+    }
+    result.push(current);
+    return result;
 }
 
 async function loadBooks() { const storedBooks = readStoredArray(BOOKS_STORAGE_KEY);
