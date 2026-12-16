@@ -1,16 +1,26 @@
-/* LibTrack - Main Stylesheet */
+/* ===   Shared styling   === */
 
-/* General Styling */
-body { font-family: Arial, sans-serif; background-color: #f4f7fb; color: #263238; margin: 0; }
+body { font-family: Arial, sans-serif; background-color: #f8f9fa; color: #263238; margin: 0; }
 
-/* Navigation Bar */
-.navbar { background-color: #17324d !important; }
+.navbar,
+.top-bar { background-color: #212529 !important; min-height: 50px; padding: 0 !important; display: flex; align-items: center;}
+.navbar-brand { font-size: 20px; letter-spacing: 1px; line-height: 1.4; }
 
-.navbar-brand { font-size: 25px; letter-spacing: 1px; }
+.navbar .container,
+.top-bar .container { display: flex; align-items: center; }
 
-.nav-link { margin-left: 10px; transition: color 0.3s ease; }
+.navbar .nav-link,
+.top-bar a { padding: 8px 12px; line-height: 1.5; color: #ffffff !important; margin-left: 10px; text-decoration: none; transition: color 0.3s ease; }
 
-.nav-link:hover { color: #80cbc4 !important; }
+.navbar .nav-link:hover,
+.top-bar a:hover { color: #80cbc4 !important; }
+
+.navbar .nav-link.active,
+.top-bar a.active { font-weight: bold; text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 3px; text-decoration-color: #02a0a0;}
+
+footer,
+.my-footer { background-color: #212529 !important; color: #ffffff !important; text-align: center; }
+
 
 /* Welcome Section */
 main > section:first-child { background-color: #e2f1f5; padding: 55px 25px; border-radius: 15px; }
@@ -29,43 +39,27 @@ main > section:first-child .lead { color: #287271; }
 .card h2 { color: #17324d; font-size: 32px; font-weight: bold; }
 
 /* Buttons */
-.btn-primary { background-color: #287271; border-color: #287271; }
+.btn-primary { background-color: #0d6efd; border-color: #0d6efd; }
 
-.btn-primary:hover { background-color: #1d5655; border-color: #1d5655; }
+.btn-primary:hover { background-color: #0b5ed7; border-color: #0a58ca; }
 
-/* Footer */
-footer { background-color: #17324d !important; margin-top: 40px; }
-
-/* Responsive Styling */
-@media (max-width: 576px)
+/* Home Page Styling */
+@media (max-width: 576px) 
 {
     main > section:first-child { padding: 35px 15px; }
     main > section:first-child h1 { font-size: 32px; }
 }
 
 
+/* Admin desk & issue record styling */
 
-
-
-/* ===== Admin Desk and Issued Records Styling ===== */
-
+/* Custom Top Bar */
 .top-bar {
-    background: #0d2b45;
     color: #fff;
     padding: 12px 0;
 }
 
-.top-bar a {
-    color: #fff;
-    text-decoration: none;
-    margin-left: 18px;
-}
-
-.top-bar a.active {
-    font-weight: bold;
-    border-bottom: 2px solid #ffc107;
-}
-
+/* Custom Cards */
 .my-card {
     background: #fff;
     border-radius: 10px;
@@ -79,19 +73,19 @@ footer { background-color: #17324d !important; margin-top: 40px; }
     color: #0d2b45;
 }
 
+/* Custom Footer Layout */
 .my-footer {
-    background: #0d2b45;
-    color: #fff;
-    text-align: center;
     padding: 14px;
     margin-top: 30px;
     font-size: 14px;
 }
 
+/* Search Box */
 .search-box {
     max-width: 300px;
 }
 
+/* Statistics */
 .stat {
     text-align: center;
 }
@@ -100,6 +94,7 @@ footer { background-color: #17324d !important; margin-top: 40px; }
     color: #0d2b45;
 }
 
+/* Print Styling */
 @media print {
     .hide-print {
         display: none !important;
