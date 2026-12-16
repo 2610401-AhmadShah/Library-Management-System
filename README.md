@@ -108,7 +108,7 @@ Library-Management-System/
 │   └── records.js
 │
 ├── data/
-│   └── LibTrack_Books.csv
+│   ├── LibTrack_Books.csv
 │   └── LibTrack_Book_Database.xlsx
 └── README.md
 ```
